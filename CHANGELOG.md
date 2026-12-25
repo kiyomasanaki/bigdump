@@ -4,6 +4,19 @@ All notable changes to BigDump are documented in this file.
 
 > **Note**: BigDump was originally created by Alexey Ozerov in 2003. Version 2.x is a complete MVC refactoring by w3spi5 (2025).
 
+## [Unreleased]
+
+### Fixed
+
+- **Stuck on "Connecting..." (#50)**: two JavaScript syntax errors in `displaySuccessInPage()` (duplicate parameters, unopened `setTimeout`) prevented the import from starting
+- **Empty `session.save_path`**: import progress is now saved in the system temp directory instead of the filesystem root
+- **mod_fcgid buffering (#50)**: SSE events now overflow the 64KB mod_fcgid output buffer, so they reach the browser immediately
+- **HTTP 500 on long batches (#50)**: a keepalive is sent every 10 seconds while a batch is running, to stay under `FcgidIOTimeout` (40s by default)
+- **Silent connection failure (#50)**: an HTTP error on the SSE request is now displayed instead of leaving the overlay forever
+- **Client disconnect**: the import stops between two batches after saving its position, and is no longer interrupted mid-batch
+
+---
+
 ## [2.29] - 2026-03-01 - PHAR Fixes & UI Improvements
 
 ### Added in 2.29

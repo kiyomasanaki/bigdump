@@ -65,6 +65,10 @@ class AjaxService
      * @param {object} stats Statistics object (may contain hasCreateTable)
      */
     function displayErrorInPage(message, stats) {
+        // The overlay covers the whole page and would hide the error
+        var overlay = document.getElementById('sseLoadingOverlay');
+        if (overlay) overlay.style.display = 'none';
+
         var hasCreateTable = stats && stats.hasCreateTable ? stats.hasCreateTable : false;
 
         // Check for "Table already exists" error
@@ -170,7 +174,7 @@ class AjaxService
      * @param {boolean} warningsLimitReached Whether max warnings limit was reached
      * @param {number} maxWarnings Maximum warnings limit
      */
-    function displaySuccessInPage(stats, warnings, warningsCount, warningsLimitReached, maxWarnings, warnings, warningsCount, warningsLimitReached, maxWarnings) {
+    function displaySuccessInPage(stats, warnings, warningsCount, warningsLimitReached, maxWarnings) {
         // Start celebration effects (fireworks + confetti)
         if (window.BigDump && window.BigDump.celebration) {
             window.BigDump.celebration.start();
@@ -233,6 +237,8 @@ class AjaxService
             ? 'File <strong>' + escapeHtml(filename) + '</strong> has been imported with ' + displayWarningsCount + ' warning' + (displayWarningsCount !== 1 ? 's' : '') + '.'
             : 'File <strong>' + escapeHtml(filename) + '</strong> has been successfully imported.';
 
+        // Delay success message slightly to let celebration start first
+        setTimeout(function() {
         // Create success HTML with Tailwind classes
         var successHtml = '<div class="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-xl p-6 mb-6" id="sse-success-alert" role="alert">' +
             '<div class="flex items-start gap-4">' +
@@ -879,21 +885,30 @@ class AjaxService
         // Handle connection errors (network/server issues)
         // EventSource auto-reconnects, server manages session state
         source.onerror = function(e) {
-            if (intentionalClose) {
+            // e.data is set for "error" events sent by the import itself (handled above)
+            if (intentionalClose || e.data || e.target !== source) {
                 return;
             }
 
-            console.log('SSE: Connection error, EventSource will auto-reconnect');
+            console.log('SSE: Connection error');
             console.log('SSE: readyState:', source.readyState);
 
-            // Only show alert after multiple failures
+            // CLOSED means the server answered with an HTTP error or a non-SSE response.
+            // EventSource never retries in that case, so report it right away.
             if (source.readyState === EventSource.CLOSED) {
-                reconnectAttempts++;
-                if (reconnectAttempts >= maxReconnectAttempts) {
-                    stopElapsedTimer();
-                    alert('Connection lost after ' + maxReconnectAttempts + ' attempts. Please refresh the page.');
-                    source.close();
+                intentionalClose = true;
+                smoothing.stop();
+                stopElapsedTimer();
+                if (window.BigDump && window.BigDump.faviconAnimator) {
+                    window.BigDump.faviconAnimator.stop();
                 }
+                displayErrorInPage(
+                    'The server refused or aborted the live import connection.\\n' +
+                    'Open ' + sseUrl + ' in the browser network tab (F12) to see the HTTP status, ' +
+                    'and check the Apache and PHP error logs.\\n' +
+                    'With mod_fcgid, a "read data timeout" means FcgidIOTimeout is too low.',
+                    null
+                );
             }
         };
     }

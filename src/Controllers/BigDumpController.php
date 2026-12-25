@@ -408,7 +408,7 @@ class BigDumpController
         $session = ImportSession::fromSession();
 
         // Get session file path for direct writing later
-        $sessionSavePath = session_save_path();
+        $sessionSavePath = session_save_path() ?: sys_get_temp_dir(); // Empty path means system temp dir
         $sessionId = session_id();
 
         // Handle Windows path separator
@@ -441,6 +441,9 @@ class BigDumpController
             exit; // Must exit to prevent Response::send() corruption
         }
 
+        // Keep the connection alive during batches longer than the server timeout
+        $this->importService->setHeartbeat([$sseService, 'sendKeepAlive']);
+
         // File-aware auto-tuning: analyze file at start, restore on resume
         if ($session->getStartOffset() === 0 && $session->getFileAnalysisData() === null) {
             // Fresh import - analyze file
@@ -459,7 +462,7 @@ class BigDumpController
             if (!$sseService->isClientConnected()) {
                 // Client disconnected - save state for reconnection
                 $this->saveSessionDirect($session, $sessionFile);
-                break;
+                exit; // Not finished: must not be logged as a completed import
             }
 
             // Execute one import session (batch)
@@ -625,7 +628,7 @@ class BigDumpController
         if (session_status() === PHP_SESSION_NONE) {
             session_start();
         }
-        $sessionFile = session_save_path() . '/sess_' . session_id();
+        $sessionFile = (session_save_path() ?: sys_get_temp_dir()) . '/sess_' . session_id();
         if (file_exists($sessionFile) && is_readable($sessionFile)) {
             try {
                 // Re-read, remove bigdump keys, re-write
