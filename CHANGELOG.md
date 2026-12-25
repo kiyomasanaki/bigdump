@@ -4,9 +4,9 @@ All notable changes to BigDump are documented in this file.
 
 > **Note**: BigDump was originally created by Alexey Ozerov in 2003. Version 2.x is a complete MVC refactoring by w3spi5 (2025).
 
-## [Unreleased]
+## [2.30] - 2026-12-25 - Fix Import Stuck on "Connecting..."
 
-### Fixed
+### Fixed in 2.30
 
 - **Stuck on "Connecting..." (#50)**: two JavaScript syntax errors in `displaySuccessInPage()` (duplicate parameters, unopened `setTimeout`) prevented the import from starting
 - **Empty `session.save_path`**: import progress is now saved in the system temp directory instead of the filesystem root
