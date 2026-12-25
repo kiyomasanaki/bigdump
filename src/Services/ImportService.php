@@ -97,6 +97,18 @@ class ImportService
     private bool $autoAggressiveActivated = false;
 
     /**
+     * Called periodically while a batch is being processed.
+     * @var callable|null
+     */
+    private $heartbeat = null;
+
+    /**
+     * Minimum number of seconds between two heartbeats.
+     * @var float
+     */
+    private float $heartbeatInterval = 10.0;
+
+    /**
      * Get AutoTuner metrics for UI display.
      *
      * @param int $currentLines Current line count for speed calculation
@@ -472,6 +484,21 @@ class ImportService
     }
 
     /**
+     * Set a callback invoked periodically during long batches.
+     *
+     * Web servers drop a silent connection (40s for mod_fcgid), and a batch
+     * can last longer than that on large files.
+     *
+     * @param callable $heartbeat Callback without arguments
+     * @param float $interval Minimum seconds between two calls
+     */
+    public function setHeartbeat(callable $heartbeat, float $interval = 10.0): void
+    {
+        $this->heartbeat = $heartbeat;
+        $this->heartbeatInterval = $interval;
+    }
+
+    /**
      * Processes lines from the file.
      *
      * @param ImportSession $session Import session
@@ -486,8 +513,14 @@ class ImportService
         $isCsv = $this->fileHandler->getExtension($session->getFilename()) === 'csv';
         $csvTable = $this->config->get('csv_insert_table', '');
         $isFirstLine = ($session->getCurrentOffset() === 0);
+        $lastBeat = microtime(true);
 
         while ($session->getCurrentLine() < $maxLine || $this->sqlParser->isInString()) {
+            if ($this->heartbeat !== null && microtime(true) - $lastBeat >= $this->heartbeatInterval) {
+                ($this->heartbeat)();
+                $lastBeat = microtime(true);
+            }
+
             // Read a line
             $line = $this->fileHandler->readLine();
 

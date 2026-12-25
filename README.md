@@ -469,10 +469,14 @@ If the progress modal stays on "Connecting..." indefinitely but the import actua
 
 | Server | Configuration File | Fix |
 |--------|-------------------|-----|
-| **Apache + mod_fcgid** | `conf/extra/httpd-fcgid.conf` | Add `FcgidOutputBufferSize 0` |
+| **Apache + mod_fcgid** (WampServer in FCGI mode) | `conf/extra/httpd-fcgid.conf` | Add `FcgidOutputBufferSize 0`, `FcgidIOTimeout 3600` and `FcgidBusyTimeout 86400`, then restart Apache |
 | **Apache + mod_proxy_fcgi** | VirtualHost config | Add `flushpackets=on` to ProxyPass |
 | **nginx + PHP-FPM** | `nginx.conf` | Add `proxy_buffering off;` and `fastcgi_buffering off;` |
 | **Laragon (Windows)** | Uses mod_fcgid | Edit `laragon/bin/apache/httpd-2.4.x/conf/extra/httpd-fcgid.conf` |
+
+> **Note**: by default mod_fcgid keeps up to 64KB of output before sending it, and returns an HTTP 500 after 40 seconds without data. These limits are independent of `max_execution_time` and `memory_limit` in php.ini.
+
+For multi-gigabyte dumps, the command line avoids the web server entirely: `mysql -u user -p database < dump.sql`.
 
 **Quick diagnostic**: Test with PHP's built-in server:
 ```bash
