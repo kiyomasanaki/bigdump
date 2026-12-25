@@ -23,7 +23,7 @@ class Application
     /**
      * Application version.
      */
-    public const VERSION = '2.29';
+    public const VERSION = '2.30';
 
     /**
      * Configuration instance.
