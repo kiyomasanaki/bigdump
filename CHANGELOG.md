@@ -4,9 +4,9 @@ All notable changes to BigDump are documented in this file.
 
 > **Note**: BigDump was originally created by Alexey Ozerov in 2003. Version 2.x is a complete MVC refactoring by w3spi5 (2025).
 
-## [Unreleased]
+## [2.40] - 2026-12-26 - PHAR Web Mode & Subdirectory Installations
 
-### Fixed
+### Fixed in 2.40
 
 - **PHAR web mode**: import, preview, history and file list now go through `bigdump.phar?action=...` instead of clean URLs that need the `.htaccess` rewrite rules
 - **Installation in a subdirectory**: preview, history, file list refresh and "Back to home" no longer point to the site root
