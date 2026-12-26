@@ -129,7 +129,7 @@
             var spinner = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
             spinner.setAttribute('class', 'icon w-4 h-4 fill-current inline-block animate-spin');
             var spinnerUse = document.createElementNS('http://www.w3.org/2000/svg', 'use');
-            spinnerUse.setAttributeNS('http://www.w3.org/1999/xlink', 'href', 'assets/icons2.svg#spinner');
+            spinnerUse.setAttributeNS('http://www.w3.org/1999/xlink', 'href', window.BigDumpConfig.icons + 'spinner');
             spinner.appendChild(spinnerUse);
             uploadSpan.appendChild(spinner);
             uploadSpan.appendChild(document.createTextNode(' Uploading...'));
@@ -183,7 +183,7 @@
                 var eyeIcon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
                 eyeIcon.setAttribute('class', 'icon w-4 h-4 fill-current');
                 var useEl = document.createElementNS('http://www.w3.org/2000/svg', 'use');
-                useEl.setAttributeNS('http://www.w3.org/1999/xlink', 'href', 'assets/icons2.svg#eye');
+                useEl.setAttributeNS('http://www.w3.org/1999/xlink', 'href', window.BigDumpConfig.icons + 'eye');
                 eyeIcon.appendChild(useEl);
                 previewBtn.appendChild(eyeIcon);
                 td5.appendChild(previewBtn);
@@ -206,7 +206,7 @@
                 var dbIcon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
                 dbIcon.setAttribute('class', 'icon w-4 h-4 fill-current mr-1');
                 var dbUse = document.createElementNS('http://www.w3.org/2000/svg', 'use');
-                dbUse.setAttributeNS('http://www.w3.org/1999/xlink', 'href', 'assets/icons2.svg#download');
+                dbUse.setAttributeNS('http://www.w3.org/1999/xlink', 'href', window.BigDumpConfig.icons + 'download');
                 dbIcon.appendChild(dbUse);
                 importBtn.appendChild(dbIcon);
                 importBtn.appendChild(document.createTextNode('Import'));
@@ -216,7 +216,7 @@
                     importBtn.classList.add('opacity-50', 'cursor-not-allowed');
                     // Swap icon to spinner
                     dbIcon.classList.add('animate-spin');
-                    dbUse.setAttributeNS('http://www.w3.org/1999/xlink', 'href', 'assets/icons2.svg#spinner');
+                    dbUse.setAttributeNS('http://www.w3.org/1999/xlink', 'href', window.BigDumpConfig.icons + 'spinner');
                     return true; // Allow form submission
                 };
                 form.appendChild(importBtn);
@@ -238,7 +238,7 @@
             var trashIcon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
             trashIcon.setAttribute('class', 'icon w-4 h-4 fill-current');
             var trashUse = document.createElementNS('http://www.w3.org/2000/svg', 'use');
-            trashUse.setAttributeNS('http://www.w3.org/1999/xlink', 'href', 'assets/icons2.svg#trash');
+            trashUse.setAttributeNS('http://www.w3.org/1999/xlink', 'href', window.BigDumpConfig.icons + 'trash');
             trashIcon.appendChild(trashUse);
             deleteLink.appendChild(trashIcon);
             deleteLink.onclick = function(e) {
@@ -252,7 +252,7 @@
                 // Disable button and swap icon to spinner
                 deleteLink.classList.add('disabled', 'opacity-50', 'cursor-not-allowed', 'pointer-events-none');
                 trashIcon.classList.add('animate-spin');
-                trashUse.setAttributeNS('http://www.w3.org/1999/xlink', 'href', 'assets/icons2.svg#spinner');
+                trashUse.setAttributeNS('http://www.w3.org/1999/xlink', 'href', window.BigDumpConfig.icons + 'spinner');
                 return true;
             };
             td5.appendChild(deleteLink);
@@ -333,7 +333,7 @@
         // Skip if modal is open
         if (isModalOpen()) return;
 
-        fetch('/files/list')
+        fetch(window.BigDumpConfig.urls.files_list)
             .then(function(response) { return response.json(); })
             .then(function(data) {
                 if (!data.success) return;

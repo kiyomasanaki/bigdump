@@ -125,6 +125,7 @@ class Application
             'version' => self::VERSION,
             'scriptUri' => $this->request->getScriptUri(),
             'scriptName' => $this->request->getScriptName(),
+            'urls' => $this->request->getActionUrls(),
             'config' => $this->config,
             'isPharMode' => $this->isPharMode,
         ]);

@@ -206,7 +206,7 @@ $bz2Supported = function_exists('bzopen');
             For larger files, use FTP to upload directly to <code class="code"><?= $view->e($uploadDir) ?></code>
         </p>
 
-        <div class="file-upload" id="fileUpload" data-max-file-size="<?= $uploadMaxSize ?>" data-upload-url="<?= $view->e($scriptUri) ?>" data-concurrent-uploads="<?= $concurrentUploads ?? 3 ?>">
+        <div class="file-upload" id="fileUpload" data-max-file-size="<?= $uploadMaxSize ?>" data-upload-url="<?= $view->e($view->actionUrl('home')) ?>" data-concurrent-uploads="<?= $concurrentUploads ?? 3 ?>">
             <!-- Dropzone -->
             <div class="dropzone" id="dropzone">
                 <div class="file-upload__icon">

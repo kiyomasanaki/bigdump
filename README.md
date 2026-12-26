@@ -386,7 +386,7 @@ bigdump/
 │   ├── src/               # Source files
 │   │   ├── css/tailwind.css
 │   │   └── js/*.js
-│   ├── icons.svg          # SVG icon sprite
+│   ├── icons2.svg         # SVG icon sprite
 │   ├── img/
 │   │   └── logo.png
 │   └── docs/

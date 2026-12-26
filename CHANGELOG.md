@@ -4,6 +4,17 @@ All notable changes to BigDump are documented in this file.
 
 > **Note**: BigDump was originally created by Alexey Ozerov in 2003. Version 2.x is a complete MVC refactoring by w3spi5 (2025).
 
+## [Unreleased]
+
+### Fixed
+
+- **PHAR web mode**: import, preview, history and file list now go through `bigdump.phar?action=...` instead of clean URLs that need the `.htaccess` rewrite rules
+- **Installation in a subdirectory**: preview, history, file list refresh and "Back to home" no longer point to the site root
+- **PHAR icons**: the build now includes `icons2.svg`, so the PHAR release workflow passes again
+- **Missing icons**: spinner and history icons no longer reference the removed `icons.svg`
+
+---
+
 ## [2.30] - 2026-12-25 - Fix Import Stuck on "Connecting..."
 
 ### Fixed in 2.30

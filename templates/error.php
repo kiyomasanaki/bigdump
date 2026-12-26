@@ -85,7 +85,7 @@ $isFileNotFound = stripos($errorMessage, 'File not found') !== false;
 <?php endif; ?>
 
 <div class="text-center mt-3">
-    <a href="/" class="btn btn-cyan">
+    <a href="<?= $view->e($view->actionUrl('home')) ?>" class="btn btn-cyan">
         Back to home
     </a>
 </div>

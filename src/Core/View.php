@@ -327,7 +327,7 @@ class View
         $this->inlinedJs = implode("\n", $jsContent);
 
         // Load SVG icons
-        $iconsFile = $pharRoot . '/assets/icons.svg';
+        $iconsFile = $pharRoot . '/assets/icons2.svg';
         if (file_exists($iconsFile)) {
             $icons = file_get_contents($iconsFile);
             // Remove XML declaration if present
@@ -452,6 +452,35 @@ class View
     public function has(string $key): bool
     {
         return isset($this->data[$key]) && $this->data[$key] !== '';
+    }
+
+    /**
+     * Gets the URL of an action.
+     *
+     * @param string $action Action name (e.g., 'home', 'stop_import').
+     * @param array<string, mixed> $params Query parameters.
+     * @return string Action URL.
+     */
+    public function actionUrl(string $action, array $params = []): string
+    {
+        return Request::withQuery($this->get('urls', [])[$action] ?? '', $params);
+    }
+
+    /**
+     * Generates the script exposing URLs and icons to the JavaScript files.
+     *
+     * @return string HTML script element.
+     */
+    public function clientConfig(): string
+    {
+        $config = [
+            'urls' => $this->get('urls', []),
+            'icons' => $this->iconRef(''),
+        ];
+
+        return '<script>window.BigDumpConfig = '
+            . json_encode($config, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_THROW_ON_ERROR)
+            . ';</script>';
     }
 
     /**

@@ -57,10 +57,10 @@ jobs:
         run: |
           echo "=== Built Asset Sizes ==="
           ls -lh assets/dist/
-          ls -lh assets/icons.svg
+          ls -lh assets/icons2.svg
           echo ""
           echo "=== Total Size ==="
-          du -ch assets/dist/* assets/icons.svg | grep total
+          du -ch assets/dist/* assets/icons2.svg | grep total
 
       # Only commit on push (not on PR)
       - name: Commit built assets
@@ -68,5 +68,5 @@ jobs:
         uses: stefanzweifel/git-auto-commit-action@v5
         with:
           commit_message: "build: Auto-compiled assets [skip ci]"
-          file_pattern: 'assets/dist/* assets/icons.svg'
+          file_pattern: 'assets/dist/* assets/icons2.svg'
           add_options: '-f'

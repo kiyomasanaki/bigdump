@@ -44,7 +44,7 @@
         // Find the swappable icon and change it to spinner
         var iconSwap = button.querySelector('.btn-icon-swap');
         if (iconSwap) {
-            iconSwap.innerHTML = '<use href="assets/icons2.svg#spinner"></use>';
+            iconSwap.innerHTML = '<use href="' + window.BigDumpConfig.icons + 'spinner"></use>';
             iconSwap.classList.add('animate-spin');
         }
     }

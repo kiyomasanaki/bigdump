@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace BigDump\Services;
 
 use BigDump\Config\Config;
+use BigDump\Core\Request;
 use BigDump\Models\ImportSession;
 
 /**
@@ -41,12 +42,12 @@ class AjaxService
      * Session state is managed server-side via PHP sessions.
      *
      * @param ImportSession $session Import session
-     * @param string $scriptUri Script URI
+     * @param array<string, string> $urls Action URLs
      * @return string JavaScript code
      */
-    public function createAjaxScript(ImportSession $session, string $scriptUri): string
+    public function createAjaxScript(ImportSession $session, array $urls): string
     {
-        $safeScriptUri = $this->escapeJsString($scriptUri);
+        $jsonUrls = json_encode($urls, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_THROW_ON_ERROR);
         $safeFilename = $this->escapeJsString($session->getFilename());
 
         $js = <<<JAVASCRIPT
@@ -54,7 +55,13 @@ class AjaxService
 (function() {
     'use strict';
 
-    var scriptUri = '{$safeScriptUri}';
+    var urls = {$jsonUrls};
+
+    // Append a query string to a URL that may already have one (PHAR mode)
+    function withQuery(url, query) {
+        return url + (url.indexOf('?') === -1 ? '?' : '&') + query;
+    }
+
     var filename = '{$safeFilename}';
 
     /**
@@ -84,7 +91,7 @@ class AjaxService
             var tableName = alreadyExistsMatch[1];
             if (hasCreateTable) {
                 // Table exists AND CREATE TABLE in file → show Drop & Restart button
-                actionButtons = '<a href="' + scriptUri + '/import/drop-restart?table=' + encodeURIComponent(tableName) + '&fn=' + encodeURIComponent(filename) + '" ' +
+                actionButtons = '<a href="' + escapeHtml(withQuery(urls.drop_restart, 'table=' + encodeURIComponent(tableName) + '&fn=' + encodeURIComponent(filename))) + '" ' +
                     'class="px-4 py-2 rounded-md font-medium text-sm transition-colors cursor-pointer inline-block text-center no-underline bg-amber-500 hover:bg-amber-600 text-white" ' +
                     'onclick="return confirm(\'This will DROP TABLE `' + escapeHtml(tableName) + '` and restart the import. Continue?\');">' +
                     'Drop "' + escapeHtml(tableName) + '" &amp; Restart Import</a>' +
@@ -99,7 +106,7 @@ class AjaxService
             var tableName = doesntExistMatch[1];
             if (hasCreateTable) {
                 // Table doesn't exist BUT CREATE TABLE in file → show Restart from Beginning button
-                actionButtons = '<a href="' + scriptUri + '/import/restart?fn=' + encodeURIComponent(filename) + '" ' +
+                actionButtons = '<a href="' + escapeHtml(withQuery(urls.restart_import, 'fn=' + encodeURIComponent(filename))) + '" ' +
                     'class="px-4 py-2 rounded-md font-medium text-sm transition-colors cursor-pointer inline-block text-center no-underline bg-green-500 hover:bg-green-600 text-white">' +
                     'Restart from Beginning</a>' +
                     '<span class="text-gray-500 dark:text-gray-400 mx-2">or</span>';
@@ -139,11 +146,11 @@ class AjaxService
         helpText +
         '<div style="display: flex; justify-content: center; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 30px; margin-bottom: 25px;">' +
             actionButtons +
-            '<form method="post" action="' + scriptUri + '" style="display:inline">' +
+            '<form method="post" action="' + escapeHtml(urls.import) + '" style="display:inline">' +
                 '<input type="hidden" name="fn" value="' + escapeHtml(filename) + '">' +
                 '<button type="submit" class="px-4 py-2 rounded-md font-medium text-sm transition-colors cursor-pointer inline-block text-center no-underline bg-blue-600 hover:bg-blue-700 text-white">Resume</button>' +
             '</form>' +
-            '<a href="/" class="px-4 py-2 rounded-md font-medium text-sm transition-colors cursor-pointer inline-block text-center no-underline bg-cyan-500 hover:bg-cyan-600 text-white">Back to home</a>' +
+            '<a href="' + escapeHtml(urls.home) + '" class="px-4 py-2 rounded-md font-medium text-sm transition-colors cursor-pointer inline-block text-center no-underline bg-cyan-500 hover:bg-cyan-600 text-white">Back to home</a>' +
         '</div>';
 
         // Find main content area and insert error at the beginning
@@ -273,7 +280,7 @@ class AjaxService
         '</div>' +
         warningsHtml +
         '<div style="display: flex; justify-content: center; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 30px; margin-bottom: 25px;">' +
-            '<a href="/" class="px-8 py-4 rounded-md font-medium text-base transition-colors cursor-pointer inline-block text-center no-underline bg-blue-600 hover:bg-blue-700 text-white">' +
+            '<a href="' + escapeHtml(urls.home) + '" class="px-8 py-4 rounded-md font-medium text-base transition-colors cursor-pointer inline-block text-center no-underline bg-blue-600 hover:bg-blue-700 text-white">' +
                 'Back to home</a>' +
         '</div>';
 
@@ -733,8 +740,8 @@ class AjaxService
         }
     };
 
-    // SSE URL - use clean URL path
-    var sseUrl = scriptUri + '/import/sse';
+    // SSE URL
+    var sseUrl = urls.sse_import;
 
     // Create and setup EventSource connection
     function createConnection() {
@@ -927,7 +934,7 @@ class AjaxService
 
     // Handle Stop Import button - close SSE and show stopped message
     document.addEventListener('click', function(e) {
-        var stopLink = e.target.closest('a[href*="import/stop"]');
+        var stopLink = e.target.closest('a[data-stop-import]');
         if (stopLink) {
             e.preventDefault();
 
@@ -957,7 +964,7 @@ class AjaxService
                 '<div class="text-6xl mb-4">⏹️</div>' +
                 '<h2 class="text-2xl font-bold text-amber-800 dark:text-amber-200 mb-3">Import Stopped</h2>' +
                 '<p class="text-amber-700 dark:text-amber-300 mb-6">The import was manually stopped after <strong>' + elapsedTime + '</strong>.</p>' +
-                '<a href="/" class="inline-block px-8 py-4 rounded-lg font-bold text-lg transition-colors cursor-pointer no-underline bg-red-600 hover:bg-red-700 text-white shadow-lg">' +
+                '<a href="' + escapeHtml(urls.home) + '" class="inline-block px-8 py-4 rounded-lg font-bold text-lg transition-colors cursor-pointer no-underline bg-red-600 hover:bg-red-700 text-white shadow-lg">' +
                     '🏠 Return to Home' +
                 '</a>' +
             '</div>';
@@ -983,15 +990,15 @@ JAVASCRIPT;
      * Generates the automatic redirect script (non-AJAX mode).
      *
      * @param ImportSession $session Import session
-     * @param string $scriptUri Script URI
+     * @param array<string, string> $urls Action URLs
      * @return string JavaScript code
      */
-    public function createRedirectScript(ImportSession $session, string $scriptUri): string
+    public function createRedirectScript(ImportSession $session, array $urls): string
     {
         $params = $session->getNextSessionParams();
         $delay = $this->config->get('delaypersession', 0);
 
-        $url = $scriptUri . '?' . http_build_query($params);
+        $url = Request::withQuery($urls['import'], $params);
         $safeUrl = $this->escapeJsString($url);
 
         return <<<JAVASCRIPT
