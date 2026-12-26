@@ -66,7 +66,7 @@
         <!-- Sticky Header -->
         <header class="header-gradient py-4 sticky top-0 z-50 shadow-lg">
             <div class="container-70 px-8 flex justify-between items-center">
-                <a href="<?= $view->e($scriptUri) ?>" class="flex items-center gap-3 no-underline hover:opacity-90 transition-opacity">
+                <a href="<?= $view->e($view->actionUrl('home')) ?>" class="flex items-center gap-3 no-underline hover:opacity-90 transition-opacity">
                     <img src="assets/img/logo.png" alt="BigDump Logo" class="w-10 h-10 rounded-lg shadow-md bg-white/90 p-0.5">
                     <div class="flex items-center">
                         <h1 class="header-title text-2xl font-semibold">BigDump v<?= $view->e($version) ?></h1>
@@ -93,6 +93,7 @@
             Original by Alexey Ozerov (2003) | Refactored with improved stability and security | Made by w3spi5 (wespify.com) with ❤️
         </footer>
     </div>
+    <?= $view->clientConfig() ?>
     <script src="assets/dist/bigdump.min.js"></script>
     <script src="assets/dist/preview.min.js"></script>
     <script src="assets/dist/history.min.js"></script>

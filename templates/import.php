@@ -341,8 +341,8 @@
 </div>
 
 <div class="text-center mt-3">
-    <a href="<?= $view->e($scriptUri) ?>" class="btn btn-blue">Back to File List</a>
-    <a href="/" class="btn btn-cyan" style="margin-left: 10px;">Back to home</a>
+    <a href="<?= $view->e($view->actionUrl('home')) ?>" class="btn btn-blue">Back to File List</a>
+    <a href="<?= $view->e($view->actionUrl('home')) ?>" class="btn btn-cyan" style="margin-left: 10px;">Back to home</a>
 </div>
 
 <?php elseif (!$session->hasError()): ?>
@@ -356,22 +356,24 @@
     <noscript>
         <div class="alert alert-warning text-center">
             JavaScript is disabled. Click the link below to continue manually.<br><br>
-            <a href="<?= $view->e($scriptUri) ?>/import/start" class="btn btn-blue">
+            <a href="<?= $view->e($view->actionUrl('start_import')) ?>" class="btn btn-blue">
                 Continue Import
             </a>
         </div>
     </noscript>
 
     <div class="text-center mt-3">
-        <a href="<?= $view->e($scriptUri) ?>/import/stop" class="btn btn-gray" onclick="return confirm('Are you sure you want to stop the import? Progress will be lost.');">
+        <a data-stop-import href="<?= $view->e($view->actionUrl('stop_import')) ?>" class="btn btn-gray" onclick="return confirm('Are you sure you want to stop the import? Progress will be lost.');">
             STOP Import
         </a>
         <span class="text-muted" style="margin-left: 15px;">or wait for automatic continuation</span>
     </div>
 
     <?php if (isset($ajaxScript)): ?>
+        <?php if (!$isPharMode): ?>
         <script src="assets/js/favicon-animator.js"></script>
         <script src="assets/js/celebration.js"></script>
+        <?php endif; ?>
         <?= $ajaxScript ?>
     <?php elseif (isset($redirectScript)): ?>
         <?= $redirectScript ?>
@@ -381,18 +383,18 @@
 
 <div style="display: flex; justify-content: center; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 30px; margin-bottom: 25px;">
     <?php if ($tableAlreadyExists): ?>
-    <a href="<?= $view->e($scriptUri) ?>/import/drop-restart?table=<?= urlencode($tableAlreadyExists) ?>&fn=<?= urlencode($session->getFilename()) ?>"
+    <a href="<?= $view->e($view->actionUrl('drop_restart', ['table' => $tableAlreadyExists, 'fn' => $session->getFilename()])) ?>"
        class="btn btn-amber"
        onclick="return confirm('This will DROP TABLE `<?= $view->e($tableAlreadyExists) ?>` and restart the import. Continue?');">
         Drop "<?= $view->e($tableAlreadyExists) ?>" &amp; Restart Import
     </a>
     <span class="text-muted">or</span>
     <?php endif; ?>
-    <form method="post" action="<?= $view->e($scriptUri) ?>" style="display:inline">
+    <form method="post" action="<?= $view->e($view->actionUrl('import')) ?>" style="display:inline">
         <input type="hidden" name="fn" value="<?= $view->e($session->getFilename()) ?>">
         <button type="submit" class="btn btn-blue">Resume Import</button>
     </form>
-    <a href="/" class="btn btn-cyan">Back to home</a>
+    <a href="<?= $view->e($view->actionUrl('home')) ?>" class="btn btn-cyan">Back to home</a>
     <?php if (!$tableAlreadyExists): ?>
     <span class="text-muted">(DROP old tables before restarting)</span>
     <?php endif; ?>

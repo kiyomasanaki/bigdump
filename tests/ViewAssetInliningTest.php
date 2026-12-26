@@ -147,10 +147,10 @@ $runner->test('Render works with PHAR layout', function () use ($runner) {
 $runner->test('PHAR layout uses local icon references', function () use ($runner) {
     $pharLayout = file_get_contents(PROJECT_ROOT . '/templates/layout_phar.php');
 
-    // Should use local references (#icon) not external (assets/icons.svg#icon)
+    // Should use local references (#icon) not external (assets/icons2.svg#icon)
     $runner->assertContains('href="#sun"', $pharLayout, 'Should use local icon reference for sun');
     $runner->assertContains('href="#moon"', $pharLayout, 'Should use local icon reference for moon');
-    $runner->assertNotContains('assets/icons.svg', $pharLayout, 'Should not reference external icons file');
+    $runner->assertNotContains('assets/icons2.svg', $pharLayout, 'Should not reference external icons file');
 });
 
 // Test 11: PHAR layout contains inlined icons div

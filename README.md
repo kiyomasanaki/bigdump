@@ -1,8 +1,8 @@
-# BigDump 2.30 - Staggered MySQL Dump Importer
+# BigDump 2.40 - Staggered MySQL Dump Importer
 
 [![PHP Version](https://img.shields.io/badge/php-8.1+-yellow.svg)](https://php.net/)
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
-[![Package Version](https://img.shields.io/badge/version-2.30-blue.svg)](https://php.net/)
+[![Package Version](https://img.shields.io/badge/version-2.40-blue.svg)](https://php.net/)
 [![Build Assets](https://img.shields.io/badge/build-GitHub_Actions-2088FF.svg)](https://github.com/w3spi5/bigdump/actions)
 [![PHAR](https://img.shields.io/badge/PHAR-single--file-purple.svg)](https://github.com/w3spi5/bigdump/releases)
 
@@ -386,7 +386,7 @@ bigdump/
 │   ├── src/               # Source files
 │   │   ├── css/tailwind.css
 │   │   └── js/*.js
-│   ├── icons.svg          # SVG icon sprite
+│   ├── icons2.svg         # SVG icon sprite
 │   ├── img/
 │   │   └── logo.png
 │   └── docs/

@@ -23,7 +23,7 @@ class Application
     /**
      * Application version.
      */
-    public const VERSION = '2.30';
+    public const VERSION = '2.40';
 
     /**
      * Configuration instance.
@@ -125,6 +125,7 @@ class Application
             'version' => self::VERSION,
             'scriptUri' => $this->request->getScriptUri(),
             'scriptName' => $this->request->getScriptName(),
+            'urls' => $this->request->getActionUrls(),
             'config' => $this->config,
             'isPharMode' => $this->isPharMode,
         ]);

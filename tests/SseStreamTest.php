@@ -101,7 +101,7 @@ $runner->test('heartbeat fires while a batch is being processed', function () us
 $runner->test('generated script has no duplicate parameters (SyntaxError in strict mode)', function () use ($runner) {
     $session = ImportSession::fromRequest('dump.sql', 1, 0, 0, ';', '', false, '');
     $script = (new AjaxService(new Config(dirname(__DIR__) . '/config/config.example.php')))
-        ->createAjaxScript($session, '');
+        ->createAjaxScript($session, ['home' => '/', 'sse_import' => '/import/sse']);
     preg_match_all('/function\s*(\w*)\s*\(([^)]*)\)/', $script, $functions, PREG_SET_ORDER);
     $runner->assertTrue(count($functions) > 0, 'No function found in the script');
     foreach ($functions as [, $name, $params]) {
@@ -118,7 +118,7 @@ $runner->test('generated script is valid JavaScript (requires node)', function (
     }
     $session = ImportSession::fromRequest('dump.sql', 1, 0, 0, ';', '', false, '');
     $script = (new AjaxService(new Config(dirname(__DIR__) . '/config/config.example.php')))
-        ->createAjaxScript($session, '');
+        ->createAjaxScript($session, ['home' => '/', 'sse_import' => '/import/sse']);
     $file = sys_get_temp_dir() . '/bigdump_sse_' . getmypid() . '.js';
     file_put_contents($file, preg_replace('~</?script[^>]*>~', '', $script));
     exec('node --check ' . escapeshellarg($file) . ' 2>&1', $output, $status);

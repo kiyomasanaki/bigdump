@@ -150,9 +150,9 @@ function collectAssets(): array
     }
 
     // SVG icons
-    $iconsFile = $assetsDir . '/icons.svg';
+    $iconsFile = $assetsDir . '/icons2.svg';
     if (file_exists($iconsFile)) {
-        $assets['assets/icons.svg'] = file_get_contents($iconsFile);
+        $assets['assets/icons2.svg'] = file_get_contents($iconsFile);
     }
 
     return $assets;

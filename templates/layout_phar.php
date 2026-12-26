@@ -117,6 +117,7 @@
     </div>
 
     <!-- Inlined JavaScript for PHAR mode -->
+    <?= $view->clientConfig() ?>
     <script><?= $view->getInlinedJs() ?></script>
 </body>
 </html>

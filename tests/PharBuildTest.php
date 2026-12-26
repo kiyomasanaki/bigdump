@@ -59,7 +59,7 @@ $runner->test('Assets exist for inlining', function () use ($runner) {
     $assetsDir = PROJECT_ROOT . '/assets';
 
     $runner->assertFileExists($assetsDir . '/dist/app.min.css', 'CSS should exist');
-    $runner->assertFileExists($assetsDir . '/icons.svg', 'Icons should exist');
+    $runner->assertFileExists($assetsDir . '/icons2.svg', 'Icons should exist');
 
     // Check at least one JS file
     $jsFiles = glob($assetsDir . '/dist/*.min.js');
@@ -155,7 +155,7 @@ $runner->test('PHAR contains assets for inlining', function () use ($runner) {
         $phar = new \Phar(OUTPUT_FILE);
 
         $runner->assertTrue(isset($phar['assets/dist/app.min.css']), 'PHAR should contain CSS');
-        $runner->assertTrue(isset($phar['assets/icons.svg']), 'PHAR should contain icons');
+        $runner->assertTrue(isset($phar['assets/icons2.svg']), 'PHAR should contain icons');
 
     } catch (\Throwable $e) {
         throw new \RuntimeException("Failed to read PHAR: " . $e->getMessage());

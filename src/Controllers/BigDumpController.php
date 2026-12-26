@@ -284,8 +284,7 @@ class BigDumpController
         session_write_close();
 
         // Redirect to import page using query parameter
-        $scriptUri = $this->request->getScriptUri();
-        $this->response->redirect($scriptUri . '/import');
+        $this->response->redirect($this->request->getActionUrls()['import']);
     }
 
     /**
@@ -367,14 +366,14 @@ class BigDumpController
                 $this->view->assign([
                     'ajaxScript' => $this->ajaxService->createAjaxScript(
                         $session,
-                        $this->request->getScriptUri()
+                        $this->request->getActionUrls()
                     ),
                 ]);
             } else {
                 $this->view->assign([
                     'redirectScript' => $this->ajaxService->createRedirectScript(
                         $session,
-                        $this->request->getScriptUri()
+                        $this->request->getActionUrls()
                     ),
                 ]);
             }
@@ -644,10 +643,9 @@ class BigDumpController
         }
 
         // Redirect to home page
-        $scriptUri = $this->request->getScriptUri();
         $protocol = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
         $host = $_SERVER['HTTP_HOST'] ?? 'localhost';
-        $path = ($scriptUri === '' || $scriptUri === '/') ? '/' : $scriptUri;
+        $path = $this->request->getActionUrls()['home'];
         $this->response->redirect($protocol . '://' . $host . $path);
     }
 
@@ -720,8 +718,7 @@ class BigDumpController
         session_write_close();  // Force write to disk before redirect
 
         // Redirect to import page using query parameter
-        $scriptUri = $this->request->getScriptUri();
-        $this->response->redirect($scriptUri . '/import');
+        $this->response->redirect($this->request->getActionUrls()['import']);
     }
 
     /**
@@ -768,8 +765,7 @@ class BigDumpController
         session_write_close();  // Force write to disk
 
         // Redirect to import
-        $scriptUri = $this->request->getScriptUri();
-        $this->response->redirect($scriptUri . '/import');
+        $this->response->redirect($this->request->getActionUrls()['import']);
     }
 
     /**

@@ -96,5 +96,26 @@ $runner->test('getScriptUri() leaves non-matching path untouched', function () u
     $runner->assertEquals('/bigdump/other.php', $request->getScriptUri());
 });
 
+// Test 9: Clean URLs keep the subdirectory
+$runner->test('getActionUrls() uses clean URLs, including in a subdirectory', function () use ($runner) {
+    $urls = makeRequestWithPhpSelf('/bigdump/index.php')->getActionUrls();
+    $runner->assertEquals('/bigdump/', $urls['home']);
+    $runner->assertEquals('/bigdump/import/sse', $urls['sse_import']);
+    $runner->assertEquals('/bigdump/files/list', $urls['files_list']);
+    $runner->assertEquals('/', makeRequestWithPhpSelf('/index.php')->getActionUrls()['home']);
+});
+
+// Test 10: A PHAR has no rewrite rules, so actions go through the query string
+$runner->test('getActionUrls() goes through the PHAR file in PHAR mode', function () use ($runner) {
+    $urls = makeRequestWithPhpSelf('/tools/bigdump.phar')->getActionUrls();
+    $runner->assertEquals('/tools/bigdump.phar', $urls['home']);
+    $runner->assertEquals('/tools/bigdump.phar?action=sse_import', $urls['sse_import']);
+});
+
+$runner->test('withQuery() handles URLs with and without a query string', function () use ($runner) {
+    $runner->assertEquals('/preview?fn=a.sql', Request::withQuery('/preview', ['fn' => 'a.sql']));
+    $runner->assertEquals('/b.phar?action=preview&fn=a.sql', Request::withQuery('/b.phar?action=preview', ['fn' => 'a.sql']));
+});
+
 echo "\n";
 exit($runner->summary());

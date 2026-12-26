@@ -16,6 +16,21 @@ namespace BigDump\Core;
 class Request
 {
     /**
+     * Clean URL path of each action (see .htaccess).
+     */
+    private const CLEAN_PATHS = [
+        'import' => 'import',
+        'start_import' => 'import/start',
+        'stop_import' => 'import/stop',
+        'sse_import' => 'import/sse',
+        'drop_restart' => 'import/drop-restart',
+        'restart_import' => 'import/restart',
+        'preview' => 'preview',
+        'history' => 'history',
+        'files_list' => 'files/list',
+    ];
+
+    /**
      * Sanitized GET data.
      * @var array<string, mixed>
      */
@@ -310,6 +325,44 @@ class Request
         // If empty (app at root), return empty string - callers will handle query params
         // e.g., getScriptUri() . '?action=import' = '?action=import' (correct)
         return $uri === '' ? '' : $uri;
+    }
+
+    /**
+     * Gets the URL of every action.
+     *
+     * Clean URLs rely on the .htaccess rewrite rules. A PHAR is a single file
+     * without rewriting, so its actions go through the query string.
+     *
+     * @return array<string, string> Action name => URL.
+     */
+    public function getActionUrls(): array
+    {
+        $phpSelf = $this->server('PHP_SELF', '/index.php');
+        $isPhar = defined('BIGDUMP_PHAR_MODE') || str_ends_with($phpSelf, '.phar');
+        $base = $this->getScriptUri();
+
+        $urls = ['home' => $isPhar ? $phpSelf : $base . '/'];
+        foreach (self::CLEAN_PATHS as $action => $path) {
+            $urls[$action] = $isPhar ? $phpSelf . '?action=' . $action : $base . '/' . $path;
+        }
+
+        return $urls;
+    }
+
+    /**
+     * Appends query parameters to a URL that may already have some.
+     *
+     * @param string $url URL.
+     * @param array<string, mixed> $params Parameters.
+     * @return string URL with parameters.
+     */
+    public static function withQuery(string $url, array $params): string
+    {
+        if (empty($params)) {
+            return $url;
+        }
+
+        return $url . (str_contains($url, '?') ? '&' : '?') . http_build_query($params);
     }
 
     /**
