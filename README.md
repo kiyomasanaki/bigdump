@@ -501,7 +501,7 @@ If uploading large files (>500MB) fails with HTTP 500 error but smaller files wo
 
 ### Import Errors
 
-- **"Table already exists"**: Use the "Drop & Restart" button to drop tables and restart
+- **"Table already exists"**: Use the "Drop & Restart" button to drop tables and restart. To drop every table of the dump automatically, set `'drop_existing_tables' => true` in the config (existing data is lost, without confirmation)
 - **"No active import session"**: Refresh the page and try again (timing issue, auto-retries)
 - **Timeout errors**: Reduce `linespersession` in config or enable `auto_tuning`
 

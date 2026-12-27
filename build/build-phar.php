@@ -301,6 +301,14 @@ return [
     // =========================================================================
 
     /**
+     * Drop existing tables before importing.
+     * When enabled, clicking "Import" immediately drops every table the dump
+     * creates, without confirmation. Their current data is lost.
+     * Only the first 50MB of the dump are scanned.
+     */
+    'drop_existing_tables' => false,
+
+    /**
      * AJAX mode (true = no page refresh during import).
      */
     'ajax' => true,

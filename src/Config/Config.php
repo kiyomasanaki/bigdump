@@ -100,6 +100,7 @@ class Config
         // Import configuration
         'filename' => '',
         'ajax' => true,
+        'drop_existing_tables' => false,  // DROP the tables of the dump before importing
         'linespersession' => 5000,        // v2.25: increased from 3000
         'auto_tuning' => true,            // Enable automatic batch size optimization
         'min_batch_size' => 5000,         // v2.25: increased from 3000
@@ -243,6 +244,7 @@ class Config
             'auto_profile_threshold',
             // Persistent connections (v2.25+)
             'persistent_connections',
+            'drop_existing_tables',
         ];
 
         // Get defined variables after including the file

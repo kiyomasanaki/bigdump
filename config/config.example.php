@@ -62,6 +62,14 @@ return [
     'continue_on_error' => false,
 
     /**
+     * Drop existing tables before importing.
+     * When enabled, clicking "Import" immediately drops every table the dump
+     * creates, without confirmation. Their current data is lost.
+     * Only the first 50MB of the dump are scanned.
+     */
+    'drop_existing_tables' => false,
+
+    /**
      * Persistent database connections (v2.25+).
      *
      * When enabled, uses MySQLi persistent connections to reduce connection
