@@ -59,11 +59,12 @@
                         // Status icon
                         var tdStatus = document.createElement('td');
                         tdStatus.className = 'px-4 py-3 border-b border-gray-200 dark:border-gray-700 text-center';
-                        var icon = document.createElement('i');
-                        icon.className = entry.success
-                            ? 'fa-solid fa-circle-check text-green-500'
-                            : 'fa-solid fa-circle-xmark text-red-500';
-                        tdStatus.appendChild(icon);
+                        var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+                        svg.setAttribute('class', 'icon w-5 h-5 fill-current inline-block ' + (entry.success ? 'text-green-500' : 'text-red-500'));
+                        var use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+                        use.setAttributeNS('http://www.w3.org/1999/xlink', 'href', window.BigDumpConfig.icons + (entry.success ? 'circle-check' : 'circle-xmark'));
+                        svg.appendChild(use);
+                        tdStatus.appendChild(svg);
 
                         // Filename
                         var tdFile = document.createElement('td');

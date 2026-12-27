@@ -247,7 +247,8 @@ class FileAnalysisService
             }
 
             // Pattern: CREATE TABLE (IF NOT EXISTS)? [`'"]?tablename[`'"]? (
-            $pattern = '/CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?[`"\']?([a-zA-Z_][a-zA-Z0-9_]*)[`"\']?\s*\(/i';
+            // Only at the start of a line, to skip comments and text stored in INSERT values
+            $pattern = '/^\s*CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?[`"\']?([a-zA-Z_][a-zA-Z0-9_]*)[`"\']?\s*\(/im';
 
             if (preg_match_all($pattern, $content, $matches)) {
                 return array_values(array_unique($matches[1]));
@@ -278,6 +279,10 @@ class FileAnalysisService
             return $result;
         }
 
+        $database->connect();
+        // Tables may reference each other, whatever the order of the file
+        $database->query('SET FOREIGN_KEY_CHECKS=0');
+
         foreach ($tables as $tableName) {
             // Security: validate table name format
             if (!preg_match('/^[a-zA-Z_][a-zA-Z0-9_]*$/', $tableName)) {
@@ -285,14 +290,14 @@ class FileAnalysisService
                 continue;
             }
 
-            try {
-                $sql = "DROP TABLE IF EXISTS `{$tableName}`";
-                $database->execute($sql);
+            if ($database->query("DROP TABLE IF EXISTS `{$tableName}`")) {
                 $result['dropped'][] = $tableName;
-            } catch (\Throwable $e) {
-                $result['errors'][] = "Failed to drop {$tableName}: " . $e->getMessage();
+            } else {
+                $result['errors'][] = "Failed to drop {$tableName}: " . $database->getLastError();
             }
         }
+
+        $database->query('SET FOREIGN_KEY_CHECKS=1');
 
         return $result;
     }

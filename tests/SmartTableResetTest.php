@@ -191,6 +191,78 @@ $runner->test('findCreateTables is consistent with hasCreateTableFor for backtic
     $runner->assertFalse($hasIt, 'hasCreateTableFor should not find nonexistent table');
 });
 
+// ============================================
+// Test: dropTablesForFile() really sends the DROP statements
+// ============================================
+
+/**
+ * Database double recording queries. Queries matching $failOn fail.
+ */
+function makeRecordingDatabase(string $failOn = ''): \BigDump\Models\Database
+{
+    $config = new \BigDump\Config\Config(dirname(__DIR__) . '/config/config.example.php');
+
+    return new class ($config, $failOn) extends \BigDump\Models\Database {
+        public array $queries = [];
+        public bool $connected = false;
+
+        public function __construct(\BigDump\Config\Config $config, private string $failOn)
+        {
+            parent::__construct($config);
+        }
+
+        public function connect(): bool
+        {
+            return $this->connected = true;
+        }
+
+        public function query(string $query): \mysqli_result|bool
+        {
+            $this->queries[] = $query;
+            return $this->connected && ($this->failOn === '' || !str_contains($query, $this->failOn));
+        }
+
+        public function getLastError(): string
+        {
+            return 'simulated error';
+        }
+    };
+}
+
+$runner->test('dropTablesForFile drops every table of the file', function () use ($runner, $testSqlFile) {
+    $database = makeRecordingDatabase();
+    $result = (new FileAnalysisService())->dropTablesForFile($testSqlFile, $database);
+
+    $runner->assertEquals(['users', 'posts', 'comments', 'quoted_table'], $result['dropped']);
+    $runner->assertEquals([], $result['errors']);
+    $runner->assertTrue(in_array('DROP TABLE IF EXISTS `users`', $database->queries, true), 'DROP not sent');
+    $runner->assertEquals('SET FOREIGN_KEY_CHECKS=0', $database->queries[0]);
+    $runner->assertEquals('SET FOREIGN_KEY_CHECKS=1', end($database->queries));
+});
+
+$runner->test('dropTablesForFile reports a failed DROP', function () use ($runner, $testSqlFile) {
+    $result = (new FileAnalysisService())->dropTablesForFile($testSqlFile, makeRecordingDatabase('`posts`'));
+
+    $runner->assertFalse(in_array('posts', $result['dropped'], true), 'posts must not be reported as dropped');
+    $runner->assertEquals(1, count($result['errors']));
+});
+
+$runner->test('findCreateTables ignores CREATE TABLE inside data and comments', function () use ($runner, $fixtureDir) {
+    $file = $fixtureDir . '/quoted_create_test.sql';
+    file_put_contents($file, "CREATE TABLE notes (t TEXT);\n"
+        . "-- CREATE TABLE commented (id INT);\n"
+        . "INSERT INTO notes VALUES ('run CREATE TABLE users (id INT) first');\n");
+    $tables = (new FileAnalysisService())->findCreateTables($file);
+    unlink($file);
+
+    $runner->assertEquals(['notes'], $tables);
+});
+
+$runner->test('dropping existing tables is disabled by default', function () use ($runner) {
+    $defaults = (new ReflectionClass(\BigDump\Config\Config::class))->getStaticPropertyValue('defaults');
+    $runner->assertTrue(($defaults['drop_existing_tables'] ?? null) === false, 'Must be opt-in');
+});
+
 // Cleanup test fixtures
 @unlink($testSqlFile);
 @unlink($testGzFile);

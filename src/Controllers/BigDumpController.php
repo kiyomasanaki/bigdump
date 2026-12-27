@@ -248,21 +248,27 @@ class BigDumpController
         // === SMART TABLE RESET ===
         // Pre-scan the SQL file and DROP any tables that will be created
         // This prevents "Table already exists" errors on re-import
-        $filepath = $fileHandler->getUploadDir() . '/' . $filename;
-        $analysisService = new \BigDump\Services\FileAnalysisService();
+        // Destroys existing data, so it only runs when explicitly enabled
+        if ($this->config->get('drop_existing_tables', false)) {
+            $filepath = $fileHandler->getUploadDir() . '/' . $filename;
+            $analysisService = new \BigDump\Services\FileAnalysisService();
 
-        try {
-            $dropResult = $analysisService->dropTablesForFile(
-                $filepath,
-                $this->importService->getDatabase()
-            );
+            try {
+                $dropResult = $analysisService->dropTablesForFile(
+                    $filepath,
+                    $this->importService->getDatabase()
+                );
 
-            if (!empty($dropResult['dropped'])) {
-                error_log("BigDump: Smart Table Reset dropped " . count($dropResult['dropped']) . " tables: " . implode(', ', $dropResult['dropped']));
+                if (!empty($dropResult['dropped'])) {
+                    error_log("BigDump: Smart Table Reset dropped " . count($dropResult['dropped']) . " tables: " . implode(', ', $dropResult['dropped']));
+                }
+                foreach ($dropResult['errors'] as $dropError) {
+                    error_log("BigDump: Smart Table Reset: " . $dropError);
+                }
+            } catch (\Throwable $e) {
+                // Don't fail the import if Smart Table Reset fails
+                error_log("BigDump: Smart Table Reset failed (continuing anyway): " . $e->getMessage());
             }
-        } catch (\Throwable $e) {
-            // Don't fail the import if Smart Table Reset fails
-            error_log("BigDump: Smart Table Reset failed (continuing anyway): " . $e->getMessage());
         }
         // === END SMART TABLE RESET ===
 
