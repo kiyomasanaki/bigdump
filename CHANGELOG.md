@@ -4,13 +4,13 @@ All notable changes to BigDump are documented in this file.
 
 > **Note**: BigDump was originally created by Alexey Ozerov in 2003. Version 2.x is a complete MVC refactoring by w3spi5 (2025).
 
-## [Unreleased]
+## [2.41] - 2026-12-27 - Opt-in Table Reset
 
-### Added
+### Added in 2.41
 
 - **`drop_existing_tables` option** (disabled by default): drops the tables of the dump before importing. This is the "Smart Table Reset" announced in 2.24, which never dropped anything because it called a missing method
 
-### Fixed
+### Fixed in 2.41
 
 - **Smart Table Reset**: handles foreign keys, reports failed drops, and ignores `CREATE TABLE` found in comments or stored text
 - **JavaScript sources**: `assets/dist` is built from `assets/src/js` again
